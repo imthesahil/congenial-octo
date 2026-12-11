@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Plus, Trash2, X } from 'lucide-react'
+import { Play, Plus, Trash2, Video, X } from 'lucide-react'
 import { supabase } from './supabase'
 import { resize } from './image'
 import { useOverlay } from './overlay'
@@ -150,10 +150,16 @@ export default function Pictures({ me }) {
   return (
     <div className="p-3 space-y-3">
       {drafts.length === 0 ? (
-        <label className="flex items-center justify-center gap-2 bg-blue-600 rounded-xl py-3 text-sm font-medium cursor-pointer">
-          <Plus size={18} /> Add pictures
-          <input type="file" accept="image/*" multiple hidden onChange={pick} />
-        </label>
+        <div className="flex gap-2">
+          <label className="flex-1 flex items-center justify-center gap-2 bg-blue-600 rounded-xl py-3 text-sm font-medium cursor-pointer">
+            <Plus size={18} /> Photos
+            <input type="file" accept="image/*" multiple hidden onChange={pick} />
+          </label>
+          <label className="flex-1 flex items-center justify-center gap-2 bg-blue-600 rounded-xl py-3 text-sm font-medium cursor-pointer">
+            <Video size={18} /> Video
+            <input type="file" accept="video/*" multiple hidden onChange={pick} />
+          </label>
+        </div>
       ) : (
         <div className="space-y-3">
           {drafts.map((d, i) => (
