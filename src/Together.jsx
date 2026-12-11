@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Heart, Plus, Trash2, X } from 'lucide-react'
 import { supabase } from './supabase'
 import { useOverlay } from './overlay'
+import Bucket from './Bucket'
 
 const START = new Date(2025, 9, 30)
 const MS = 86400000
@@ -77,6 +78,9 @@ export default function Together({ me }) {
           <Heart size={20} className="mb-1 fill-white" />
         </div>
       </div>
+
+      
+      <Bucket me={me} />
 
       <div className="flex gap-2 overflow-x-auto px-3 pb-3 [scrollbar-width:none]">
         {upcoming.slice(0, 5).map((c) => (
