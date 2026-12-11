@@ -2,6 +2,7 @@ import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
   ArrowLeft,
   Camera,
+  CheckCheck,
   Copy,
   CornerUpLeft,
   Image as ImageIcon,
@@ -20,6 +21,7 @@ import Lightbox from './Lightbox'
 
 const urlCache = new Map()
 const URL_RE = /((?:https?:\/\/|www\.)[^\s]+)/gi
+const REACTIONS = ['\u{1F44D}', '\u2764\uFE0F', '\u{1F602}', '\u{1F62E}', '\u{1F622}']
 
 const snippet = (m) => m.content || '\u{1F4F7} Photo'
 
@@ -182,6 +184,7 @@ const MessageRow = memo(function MessageRow({
       <CornerUpLeft size={16} />
     </button>
   )
+  const rs = Object.entries(m.reactions || {})
 
   return (
     <div id={`msg-${m.id}`} className={`rounded-xl ${isNew ? 'anim-msg' : ''}`}>
@@ -195,36 +198,61 @@ const MessageRow = memo(function MessageRow({
       <SwipeRow onReply={() => onReply(m)} onLongPress={() => onMenu(m)}>
         <div className={`group flex items-center gap-1 ${mine ? 'justify-end' : 'justify-start'}`}>
           {mine && replyBtn}
-          <div
-            className={`max-w-[80%] px-3 py-2 rounded-2xl text-[15px] select-none md:select-text ${
-              mine ? 'bg-blue-600 text-white' : 'bg-neutral-800 text-white'
-            }`}
-          >
-            {orig && (
+          <div className={`max-w-[80%] flex flex-col ${mine ? 'items-end' : 'items-start'}`}>
+            <div
+              className={`max-w-full px-3 py-2 rounded-2xl text-[15px] select-none md:select-text ${
+                mine ? 'bg-blue-600 text-white' : 'bg-neutral-800 text-white'
+              }`}
+            >
+              {orig && (
+                <button
+                  type="button"
+                  onClick={() => onJump(orig.id)}
+                  className="block w-full text-left mb-1 rounded-lg bg-black/25 border-l-4 border-pink-300 px-2 py-1"
+                >
+                  <div className="text-[11px] font-semibold capitalize text-pink-200">
+                    {orig.sender === me ? 'You' : orig.sender}
+                  </div>
+                  <div className="text-xs opacity-80 line-clamp-2 break-words">
+                    {snippet(orig)}
+                  </div>
+                </button>
+              )}
+              {m.image_path && (
+                <ChatImage path={m.image_path} onOpen={onOpen} onLoaded={onLoaded} />
+              )}
+              {m.content && (
+                <div className="whitespace-pre-wrap break-words">
+                  <Linkified text={m.content} />
+                </div>
+              )}
+              <div className="text-[10px] mt-1 text-right flex items-center justify-end gap-1">
+                {m.pinned && <Pin size={10} className="opacity-60" />}
+                <span className="opacity-60">
+                  {new Date(m.created_at).toLocaleTimeString([], {
+                    hour: '2-digit',
+                    minute: '2-digit',
+                  })}
+                </span>
+                {mine && (
+                  <CheckCheck
+                    size={14}
+                    className={m.read_at ? 'text-sky-300' : 'text-white/60'}
+                  />
+                )}
+              </div>
+            </div>
+            {rs.length > 0 && (
               <button
                 type="button"
-                onClick={() => onJump(orig.id)}
-                className="block w-full text-left mb-1 rounded-lg bg-black/25 border-l-4 border-pink-300 px-2 py-1"
+                onClick={() => onMenu(m)}
+                className="anim-pop relative -mt-2 mx-2 mb-1 bg-neutral-900 border border-neutral-800 rounded-full px-1.5 py-0.5 text-xs shadow flex gap-0.5"
               >
-                <div className="text-[11px] font-semibold capitalize text-pink-200">
-                  {orig.sender === me ? 'You' : orig.sender}
-                </div>
-                <div className="text-xs opacity-80 line-clamp-2 break-words">{snippet(orig)}</div>
+                {rs.map(([u, e]) => (
+                  <span key={u}>{e}</span>
+                ))}
               </button>
             )}
-            {m.image_path && <ChatImage path={m.image_path} onOpen={onOpen} onLoaded={onLoaded} />}
-            {m.content && (
-              <div className="whitespace-pre-wrap break-words">
-                <Linkified text={m.content} />
-              </div>
-            )}
-            <div className="text-[10px] mt-1 opacity-60 text-right flex items-center justify-end gap-1">
-              {m.pinned && <Pin size={10} />}
-              {new Date(m.created_at).toLocaleTimeString([], {
-                hour: '2-digit',
-                minute: '2-digit',
-              })}
-            </div>
           </div>
           {!mine && replyBtn}
         </div>
@@ -232,9 +260,9 @@ const MessageRow = memo(function MessageRow({
     </div>
   )
 })
-
-function ActionSheet({ m, onClose, onReply, onPin, onCopy }) {
+function ActionSheet({ m, me, onClose, onReply, onPin, onCopy, onReact }) {
   useOverlay(true, onClose)
+  const mineReaction = m.reactions?.[me]
   const items = [
     { label: 'Reply', Icon: CornerUpLeft, run: onReply },
     { label: m.pinned ? 'Unpin' : 'Pin', Icon: m.pinned ? PinOff : Pin, run: onPin },
@@ -247,6 +275,20 @@ function ActionSheet({ m, onClose, onReply, onPin, onCopy }) {
         className="anim-sheet w-full bg-neutral-900 rounded-t-2xl p-2 pb-[calc(env(safe-area-inset-bottom)+0.5rem)]"
       >
         <div className="mx-auto w-10 h-1 rounded-full bg-neutral-700 my-2" />
+        <div className="flex justify-around px-2 pb-2">
+          {REACTIONS.map((e) => (
+            <button
+              key={e}
+              onClick={() => {
+                onReact(e)
+                onClose()
+              }}
+              className={`text-3xl p-2 rounded-full ${mineReaction === e ? 'bg-neutral-800' : ''}`}
+            >
+              {e}
+            </button>
+          ))}
+        </div>
         <div className="px-4 pb-2 text-xs text-neutral-500 truncate">{snippet(m)}</div>
         {items.map(({ label, Icon, run }) => (
           <button
@@ -264,7 +306,6 @@ function ActionSheet({ m, onClose, onReply, onPin, onCopy }) {
     </div>
   )
 }
-
 function Composer({ me, replyTo, clearReply, inputRef, sendTyping, addMessage }) {
   const [text, setText] = useState('')
   const [file, setFile] = useState(null)
@@ -446,6 +487,19 @@ export default function ChatPanel({
     }
   }
 
+  const react = async (m, emoji) => {
+    const same = m.reactions?.[me] === emoji
+    setMessages((prev) =>
+      prev.map((x) => {
+        if (x.id !== m.id) return x
+        const r = { ...(x.reactions || {}) }
+        if (same) delete r[me]
+        else r[me] = emoji
+        return { ...x, reactions: r }
+      })
+    )
+    await supabase.rpc('set_reaction', { msg_id: m.id, who: me, emo: emoji })
+  }
   const clearChat = async () => {
     setMenu(false)
     if (!confirm('Clear this chat for both of you? This cannot be undone.')) return
@@ -558,10 +612,12 @@ export default function ChatPanel({
       {sheet && (
         <ActionSheet
           m={sheet}
+          me={me}
           onClose={() => setSheet(null)}
           onReply={() => startReply(sheet)}
           onPin={() => togglePin(sheet)}
           onCopy={() => navigator.clipboard?.writeText(sheet.content)}
+          onReact={(e) => react(sheet, e)}
         />
       )}
 
