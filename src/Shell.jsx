@@ -5,6 +5,7 @@ import Avatar from './Avatar'
 import ChatPanel from './ChatPanel'
 import Pictures from './Pictures'
 import Calendar from './Calendar'
+import Together from './Together'
 import { useOverlay } from './overlay'
 
 const TABS = [
@@ -248,37 +249,39 @@ export default function Shell({ session }) {
         <div className="flex-1 overflow-y-auto">
           <div key={tab} className="anim-fade">
             {tab === 'chats' && (
-              <button
-                onClick={() => setOpen(true)}
-                className="w-full flex items-center gap-3 px-4 py-3 hover:bg-neutral-900 text-left"
-              >
-                <Avatar name={other} size="w-12 h-12" />
-                <div className="flex-1 min-w-0">
-                  <div className="flex justify-between">
-                    <span className="font-semibold capitalize">
-                      {other}
-                      {otherStatus && <span className="ml-1">{otherStatus.emoji}</span>}
-                    </span>
-                    {last && (
-                      <span className="text-xs text-neutral-500">
-                        {new Date(last.created_at).toLocaleDateString([], {
-                          day: '2-digit',
-                          month: '2-digit',
-                        })}
+              <>
+                <Together me={me} />
+                <button
+                  onClick={() => setOpen(true)}
+                  className="w-full flex items-center gap-3 px-4 py-3 hover:bg-neutral-900 text-left"
+                >
+                  <Avatar name={other} size="w-12 h-12" />
+                  <div className="flex-1 min-w-0">
+                    <div className="flex justify-between">
+                      <span className="font-semibold capitalize">
+                        {other}
+                        {otherStatus && <span className="ml-1">{otherStatus.emoji}</span>}
                       </span>
-                    )}
+                      {last && (
+                        <span className="text-xs text-neutral-500">
+                          {new Date(last.created_at).toLocaleDateString([], {
+                            day: '2-digit',
+                            month: '2-digit',
+                          })}
+                        </span>
+                      )}
+                    </div>
+                    <p className={`text-xs truncate ${typing ? 'text-blue-500' : 'text-neutral-500'}`}>
+                      {typing
+                        ? 'typing...'
+                        : last
+                        ? `${last.sender === me ? 'You: ' : ''}${last.content || '\u{1F4F7} Photo'}`
+                        : 'Say hi'}
+                    </p>
                   </div>
-                  <p className={`text-xs truncate ${typing ? 'text-blue-500' : 'text-neutral-500'}`}>
-                    {typing
-                      ? 'typing...'
-                      : last
-                      ? `${last.sender === me ? 'You: ' : ''}${last.content || '\u{1F4F7} Photo'}`
-                      : 'Say hi'}
-                  </p>
-                </div>
-              </button>
+                </button>
+              </>
             )}
-
             {tab === 'pictures' && <Pictures me={me} />}
             {tab === 'calendar' && <Calendar me={me} />}
             {tab === 'account' && (
