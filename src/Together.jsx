@@ -85,7 +85,7 @@ export default function Together({ me }) {
             onClick={() => setOpen(true)}
             className="shrink-0 bg-neutral-900 border border-neutral-800 rounded-full px-3 py-1.5 text-xs"
           >
-            {c.title} · <span className="text-blue-500">{left(c.date)}</span>
+            {c.title} - <span className="text-blue-500">{left(c.date)}</span>
           </button>
         ))}
         <button
@@ -122,7 +122,7 @@ export default function Together({ me }) {
                     <p className="text-sm break-words">{c.title}</p>
                     <p className="text-xs text-neutral-500">
                       {toDate(c.date).toLocaleDateString([], { day: 'numeric', month: 'short', year: 'numeric' })}
-                      {' · '}
+                      {' - '}
                       <span className="text-blue-500">{left(c.date)}</span>
                     </p>
                   </div>
