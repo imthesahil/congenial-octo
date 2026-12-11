@@ -3,6 +3,7 @@ import { Heart, Plus, Trash2, X } from 'lucide-react'
 import { supabase } from './supabase'
 import { useOverlay } from './overlay'
 import Bucket from './Bucket'
+import Surprises from './Surprises'
 
 const START = new Date(2025, 9, 30)
 const MS = 86400000
@@ -81,6 +82,7 @@ export default function Together({ me }) {
 
       
       <Bucket me={me} />
+      <Surprises me={me} />
 
       <div className="flex gap-2 overflow-x-auto px-3 pb-3 [scrollbar-width:none]">
         {upcoming.slice(0, 5).map((c) => (
